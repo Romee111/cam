@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title> Object Detector (AI + Voice + Alarm)</title>
+  <link rel="stylesheet" href="index.css">
+
+  <!-- TensorFlow + COCO-SSD -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+</head>
+
+<body>
+  <header> Object Detector (AI + Voice + Alarm)</header>
+
+  <p>
+    Open your bag and show it to the camera. Ensure good lighting for better detection.<br>
+    The system will alert you if a <b>mobile phone</b> is detected.
+  </p>
+
+  <div class="camera-container">
+    <video id="webcam" autoplay muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <button id="startBtn">▶ Start Detection</button>
+
+  <audio id="alarm" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+
+  <footer>Developed by [Your Name] — Class 9–10 AI Project</footer>
+
+  <script src="index.js"></script>
+</body>
+</html>

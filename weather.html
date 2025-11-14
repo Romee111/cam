@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🌦 Smart Weather & Temperature Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 1s ease-in-out;
+    }
+
+    header {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .weather-box {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 30px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background: #28a745;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #34d058;
+      transform: scale(1.05);
+    }
+
+    .emoji {
+      font-size: 50px;
+      margin: 10px 0;
+      transition: transform 0.5s;
+    }
+
+    .emoji:hover {
+      transform: scale(1.3);
+    }
+
+    .result {
+      font-size: 20px;
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+  <header>🌡 Smart Weather & Temperature Dashboard</header>
+
+  <div class="weather-box">
+    <input type="text" id="cityInput" placeholder="Enter your city name">
+    <br>
+    <button onclick="getWeather()">Check Weather</button>
+    <div id="emoji" class="emoji">🌤️</div>
+    <div id="output" class="result"></div>
+  </div>
+
+  <footer>Developed by [Your Name] — Class 9 Project</footer>
+
+  <script>
+    // Text-to-speech function
+    function speak(text) {
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.lang = "en-US";
+      msg.rate = 1;
+      msg.pitch = 1;
+      window.speechSynthesis.speak(msg);
+    }
+
+    // Get weather dynamically for entered city
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      const output = document.getElementById("output");
+      const emoji = document.getElementById("emoji");
+
+      if (!city) {
+        output.innerHTML = "Please enter a city name.";
+        return;
+      }
+
+      try {
+        // Step 1: Convert city name to coordinates (lat/lon)
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}`;
+        const geoResponse = await fetch(geoUrl);
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+          output.innerHTML = "City not found. Try another name.";
+          return;
+        }
+
+        const lat = geoData.results[0].latitude;
+        const lon = geoData.results[0].longitude;
+
+        // Step 2: Fetch weather using coordinates
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+        const weatherResponse = await fetch(weatherUrl);
+        const weatherData = await weatherResponse.json();
+
+        const temp = weatherData.current_weather.temperature;
+        output.innerHTML = `<b>Temperature in ${city}:</b> ${temp}°C`;
+
+        // Step 3: Change background and emoji dynamically
+        let message = "";
+        if (temp >= 35) {
+          document.body.style.background = "linear-gradient(135deg, #ff512f, #dd2476)";
+          emoji.innerHTML = "☀️";
+          message = `It's very hot in ${city}.`;
+        } else if (temp >= 25 && temp < 35) {
+          document.body.style.background = "linear-gradient(135deg, #f7971e, #ffd200)";
+          emoji.innerHTML = "🌤️";
+          message = `It's warm and sunny in ${city}.`;
+        } else if (temp >= 15 && temp < 25) {
+          document.body.style.background = "linear-gradient(135deg, #4facfe, #00f2fe)";
+          emoji.innerHTML = "🌈";
+          message = `The weather is pleasant in ${city}.`;
+        } else if (temp >= 5 && temp < 15) {
+          document.body.style.background = "linear-gradient(135deg, #1cb5e0, #000851)";
+          emoji.innerHTML = "🌧️";
+          message = `It's quite cool in ${city}.`;
+        } else {
+          document.body.style.background = "linear-gradient(135deg, #83a4d4, #b6fbff)";
+          emoji.innerHTML = "❄️";
+          message = `It's very cold in ${city}.`;
+        }
+
+        speak(`${message} The temperature is ${temp} degrees Celsius.`);
+      } catch (error) {
+        output.innerHTML = "Error fetching weather data. Try again.";
+        speak("Sorry, I could not get the weather data.");
+      }
+    }
+  </script>
+</body>
+</html>
